@@ -45,14 +45,11 @@ class AlienContact(BaseModel):
         return self
 
 
-def error_parser(error: str) -> str:
-    print("Expected validation error")
-    for line in error.splitlines():
-        if "Value error" in line:
-            return line.split("Value error, ", 1)[1].split(" [type=")[0]
-        if "Input should" in line:
-            return line.split("[type=")[0].strip()
-    return "Unknown validation error"
+def error_parser(error: ValidationError) -> str:
+    errors = []
+    for err in error.errors():
+        errors.append(err["msg"])
+    return "\n".join(errors)
 
 
 def display_contact(contact: AlienContact) -> None:
