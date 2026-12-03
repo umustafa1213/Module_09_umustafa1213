@@ -1,7 +1,6 @@
-
 from enum import Enum
 from datetime import datetime
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 
 class Rank(Enum):
@@ -33,7 +32,7 @@ class SpaceMission(BaseModel):
     budget_millions: float = Field(ge=1.0, le=10000.0)
 
     @model_validator(mode="after")
-    def validate_mission(self):
+    def validate_mission(self) -> "SpaceMission":
         if not self.mission_id.startswith("M"):
             raise ValueError("Mission ID must start with M")
         if not any(
@@ -72,12 +71,10 @@ def display_mission(mission: SpaceMission) -> None:
         )
 
 
-def error_parser(error: str) -> str:
-    errors = []
-    for line in error.splitlines():
-        if "should" in line.lower() or "value error" in line.lower():
-            line = line.split("Value error, ", 1)[-1]
-            errors.append(line.split("[")[0].strip())
+def error_parser(error: ValidationError) -> str:
+    errors: list[str] = []
+    for err in error.errors():
+        errors.append(str(err["msg"]))
     return "\n".join(errors)
 
 
@@ -122,8 +119,8 @@ def main() -> None:
         )
         display_mission(mission_1)
 
-    except Exception as e:
-        print(error_parser(str(e)))
+    except ValidationError as e:
+        print(error_parser(e))
 
     print("=========================================")
 
@@ -156,8 +153,9 @@ def main() -> None:
         )
         display_mission(mission_2)
 
-    except Exception as e:
-        print(error_parser(str(e)))
+    except ValidationError as e:
+        print("Expected validation error:")
+        print(error_parser(e))
 
 
 if __name__ == "__main__":

@@ -25,11 +25,11 @@ def station_status(station: SpaceStation) -> None:
         print("Status: Not Operational")
 
 
-def error_parser(error: str) -> str:
-    for line in error.splitlines():
-        if "Input should" in line:
-            return line.split("[type=")[0].strip()
-    return "Unknown validation error"
+def error_parser(error: ValidationError) -> str:
+    errors: list[str] = []
+    for err in error.errors():
+        errors.append(str(err["msg"]))
+    return "\n".join(errors)
 
 
 def main() -> None:

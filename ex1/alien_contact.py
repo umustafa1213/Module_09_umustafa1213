@@ -1,7 +1,9 @@
 
+
 from enum import Enum
 from datetime import datetime
-from pydantic import BaseModel, Field, model_validator
+from typing import Any
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 
 class ContactType(Enum):
@@ -20,10 +22,10 @@ class AlienContact(BaseModel):
     duration_minutes: int = Field(ge=1, le=1440)
     witness_count: int = Field(ge=1, le=100)
     message_received: str | None = Field(default=None, max_length=500)
-    is_verified: bool = Field(default=True)
+    is_verified: bool = Field(default=False)
 
     @model_validator(mode="after")
-    def validate_contact(self):
+    def validate_contact(self) -> "AlienContact":
         if not self.contact_id.startswith("AC"):
             raise ValueError("Contact ID must start with AC")
         if (
@@ -46,9 +48,9 @@ class AlienContact(BaseModel):
 
 
 def error_parser(error: ValidationError) -> str:
-    errors = []
+    errors: list[str] = []
     for err in error.errors():
-        errors.append(err["msg"])
+        errors.append(str(err["msg"]))
     return "\n".join(errors)
 
 
@@ -81,8 +83,8 @@ def main() -> None:
         )
         display_contact(alien_contact_1)
 
-    except Exception as e:
-        print(error_parser(str(e)))
+    except ValidationError as e:
+        print(error_parser(e))
 
     print("======================================")
 
@@ -100,26 +102,9 @@ def main() -> None:
         )
         display_contact(alien_contact_2)
 
-    except Exception as e:
-        print(error_parser(str(e)))
-        print("======================================")
-
-    try:
-        alien_contact_3 = AlienContact(
-            contact_id="2024_001",
-            timestamp=datetime(2026, 11, 12, 14, 30, 0),
-            location="Area 51, Nevada",
-            contact_type=ContactType.TELEPATHIC,
-            signal_strength=8.5,
-            duration_minutes=45,
-            witness_count=2,
-            message_received="Greetings from Zeta Reticuli",
-            is_verified=True
-        )
-        display_contact(alien_contact_3)
-
-    except Exception as e:
-        print(error_parser(str(e)))
+    except ValidationError as e:
+        print("Expected validation error:")
+        print(error_parser(e))
 
 
 if __name__ == "__main__":
