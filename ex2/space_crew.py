@@ -1,5 +1,7 @@
+
 from enum import Enum
 from datetime import datetime
+from typing import Any
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
 
@@ -33,25 +35,61 @@ class SpaceMission(BaseModel):
 
     @model_validator(mode="after")
     def validate_mission(self) -> "SpaceMission":
+        errors: list[dict[str, Any]] = []
+
         if not self.mission_id.startswith("M"):
-            raise ValueError("Mission ID must start with M")
+            errors.append({
+                "type": "value_error",
+                "loc": (),
+                "input": self.mission_id,
+                "ctx": {"error": ValueError(
+                    "Mission ID must start with M"
+                )}
+            })
+
         if not any(
             member.rank in (Rank.COMMANDER, Rank.CAPTAIN)
             for member in self.crew
         ):
-            raise ValueError(
-                "Mission must have at least one Commander or Captain"
-            )
+            errors.append({
+                "type": "value_error",
+                "loc": (),
+                "input": self.crew,
+                "ctx": {"error": ValueError(
+                    "Mission must have at least one Commander or Captain"
+                )}
+            })
+
         if self.duration_days > 365:
             experienced = sum(
                 member.years_experience >= 5 for member in self.crew
             )
             if experienced < len(self.crew) / 2:
-                raise ValueError(
-                    "Long missions require at least 50% experienced crew"
-                )
+                errors.append({
+                    "type": "value_error",
+                    "loc": (),
+                    "input": self.crew,
+                    "ctx": {"error": ValueError(
+                        f"Long missions require at least 50% experienced crew"
+                    )}
+                })
+
         if not all(member.is_active for member in self.crew):
-            raise ValueError("All crew members must be active")
+            errors.append({
+                "type": "value_error",
+                "loc": (),
+                "input": self.crew,
+                "ctx": {"error": ValueError(
+                    "All crew members must be active"
+                )}
+            })
+
+        if errors:
+            raise ValidationError.from_exception_data(
+                "SpaceMission",
+                errors
+            )
+
         return self
 
 
