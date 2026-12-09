@@ -1,9 +1,12 @@
-
-
 from enum import Enum
 from datetime import datetime
 from typing import Any
-from pydantic import BaseModel, Field, ValidationError, model_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    ValidationError,
+    model_validator
+)
 
 
 class ContactType(Enum):
@@ -26,24 +29,60 @@ class AlienContact(BaseModel):
 
     @model_validator(mode="after")
     def validate_contact(self) -> "AlienContact":
+        errors: list[dict[str, Any]] = []
+
         if not self.contact_id.startswith("AC"):
-            raise ValueError("Contact ID must start with AC")
+            errors.append({
+                "type": "value_error",
+                "loc": (),
+                "input": self.contact_id,
+                "ctx": {"error": ValueError(
+                    "Contact ID must start with AC"
+                )}
+            })
+
         if (
             self.contact_type == ContactType.PHYSICAL
             and not self.is_verified
         ):
-            raise ValueError(
-                "Physical contact reports must be verified"
-            )
+            errors.append({
+                "type": "value_error",
+                "loc": (),
+                "input": self.is_verified,
+                "ctx": {"error": ValueError(
+                    "Physical contact reports must be verified"
+                )}
+            })
+
         if (
             self.contact_type == ContactType.TELEPATHIC
             and self.witness_count < 3
         ):
-            raise ValueError(
-                "Telepathic contact requires at least 3 witnesses"
-            )
+            errors.append({
+                "type": "value_error",
+                "loc": (),
+                "input": self.witness_count,
+                "ctx": {"error": ValueError(
+                    "Telepathic contact requires at least 3 witnesses"
+                )}
+            })
+
         if self.signal_strength > 7.0 and not self.message_received:
-            raise ValueError("Strong signals require a received message")
+            errors.append({
+                "type": "value_error",
+                "loc": (),
+                "input": self.message_received,
+                "ctx": {"error": ValueError(
+                    "Strong signals require a received message"
+                )}
+            })
+
+        if errors:
+            raise ValidationError.from_exception_data(
+                "AlienContact",
+                errors
+            )
+
         return self
 
 
@@ -87,23 +126,23 @@ def main() -> None:
         print(error_parser(e))
 
     print("======================================")
+    print("Expected validation error:")
 
     try:
         alien_contact_2 = AlienContact(
-            contact_id="AC_2024_001",
+            contact_id="XY_2024_001",
             timestamp=datetime(2026, 11, 12, 14, 30, 0),
             location="Area 51, Nevada",
-            contact_type=ContactType.TELEPATHIC,
+            contact_type=ContactType.PHYSICAL,
             signal_strength=8.5,
             duration_minutes=45,
-            witness_count=2,
-            message_received="Greetings from Zeta Reticuli",
-            is_verified=True
+            witness_count=5,
+            message_received=None,
+            is_verified=False
         )
         display_contact(alien_contact_2)
 
     except ValidationError as e:
-        print("Expected validation error:")
         print(error_parser(e))
 
 

@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from pydantic import BaseModel, Field, ValidationError
 
@@ -74,4 +73,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
