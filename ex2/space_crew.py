@@ -1,8 +1,8 @@
 
 from enum import Enum
 from datetime import datetime
-from typing import Any
 from pydantic import BaseModel, Field, ValidationError, model_validator
+from pydantic_core import InitErrorDetails
 
 
 class Rank(Enum):
@@ -35,7 +35,7 @@ class SpaceMission(BaseModel):
 
     @model_validator(mode="after")
     def validate_mission(self) -> "SpaceMission":
-        errors: list[dict[str, Any]] = []
+        errors: list[InitErrorDetails] = []
 
         if not self.mission_id.startswith("M"):
             errors.append({
@@ -70,7 +70,7 @@ class SpaceMission(BaseModel):
                     "loc": (),
                     "input": self.crew,
                     "ctx": {"error": ValueError(
-                        f"Long missions require at least 50% experienced crew"
+                        "Long missions require at least 50% experienced crew"
                     )}
                 })
 

@@ -1,12 +1,12 @@
 from enum import Enum
 from datetime import datetime
-from typing import Any
 from pydantic import (
     BaseModel,
     Field,
     ValidationError,
     model_validator
 )
+from pydantic_core import InitErrorDetails
 
 
 class ContactType(Enum):
@@ -29,7 +29,7 @@ class AlienContact(BaseModel):
 
     @model_validator(mode="after")
     def validate_contact(self) -> "AlienContact":
-        errors: list[dict[str, Any]] = []
+        errors: list[InitErrorDetails] = []
 
         if not self.contact_id.startswith("AC"):
             errors.append({
