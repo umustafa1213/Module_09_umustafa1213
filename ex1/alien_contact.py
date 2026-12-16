@@ -29,7 +29,7 @@ class AlienContact(BaseModel):
 
     @model_validator(mode="after")
     def validate_contact(self) -> "AlienContact":
-        errors: list[dict[str, Any]] = []
+        errors: list[Any] = []
 
         if not self.contact_id.startswith("AC"):
             errors.append({

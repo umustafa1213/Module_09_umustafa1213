@@ -34,7 +34,7 @@ class SpaceMission(BaseModel):
 
     @model_validator(mode="after")
     def validate_mission(self) -> "SpaceMission":
-        errors: list[dict[str, Any]] = []
+        errors: list[Any] = []
 
         if not self.mission_id.startswith("M"):
             errors.append({
