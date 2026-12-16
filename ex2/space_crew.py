@@ -111,9 +111,11 @@ def display_mission(mission: SpaceMission) -> None:
 def error_parser(error: ValidationError) -> str:
     errors: list[str] = []
     for err in error.errors():
-        errors.append(str(err["msg"]))
+        if "error, " in err["msg"]:
+            errors.append(err["msg"].split(", ", 1)[1])
+        else:
+            errors.append(err["msg"])
     return "\n".join(errors)
-
 
 def main() -> None:
     print("Space Mission Crew Validation")
