@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from typing import Any
 
+
 class Rank(Enum):
     CADET = "cadet"
     OFFICER = "officer"
@@ -115,6 +116,7 @@ def error_parser(error: ValidationError) -> str:
         else:
             errors.append(err["msg"])
     return "\n".join(errors)
+
 
 def main() -> None:
     print("Space Mission Crew Validation")
