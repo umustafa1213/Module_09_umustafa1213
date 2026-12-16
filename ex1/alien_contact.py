@@ -6,7 +6,7 @@ from pydantic import (
     ValidationError,
     model_validator
 )
-from pydantic_core import InitErrorDetails
+from typing import Any
 
 
 class ContactType(Enum):
@@ -29,7 +29,7 @@ class AlienContact(BaseModel):
 
     @model_validator(mode="after")
     def validate_contact(self) -> "AlienContact":
-        errors: list[InitErrorDetails] = []
+        errors: list[dict[str, Any]] = []
 
         if not self.contact_id.startswith("AC"):
             errors.append({
